@@ -88,7 +88,7 @@ export default function InboundPage() {
         }
       />
 
-      <div className="p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-5">
         {alert && (
           <AlertBanner type={alert.type} message={alert.msg} onClose={() => setAlert(null)} />
         )}

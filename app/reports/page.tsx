@@ -63,7 +63,7 @@ export default function ReportsPage() {
         }
       />
 
-      <div className="p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-5">
         {/* 보고서 탭 */}
         <div className="flex gap-1 border-b border-slate-200">
           {([
@@ -87,7 +87,7 @@ export default function ReportsPage() {
             </div>
 
             {/* 요약 카드 */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
                 { label: '총 입고량', value: chartData.reduce((s, d) => s + d.inbound, 0).toFixed(1), unit: 'kg', color: 'text-blue-600', icon: Package },
                 { label: '총 출하량', value: chartData.reduce((s, d) => s + d.outbound, 0).toFixed(1), unit: 'kg', color: 'text-emerald-600', icon: Truck },

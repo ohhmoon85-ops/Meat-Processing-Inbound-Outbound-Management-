@@ -98,7 +98,7 @@ export default function InventoryPage() {
         }
       />
 
-      <div className="p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-5">
         {alert && <AlertBanner type={alert.type} message={alert.msg} onClose={() => setAlert(null)} />}
 
         {/* 요약 배너 */}

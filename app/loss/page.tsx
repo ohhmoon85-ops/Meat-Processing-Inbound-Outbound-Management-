@@ -103,11 +103,11 @@ export default function LossPage() {
         }
       />
 
-      <div className="p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-5">
         {alert && <AlertBanner type={alert.type} message={alert.msg} onClose={() => setAlert(null)} />}
 
         {/* 요약 */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="card p-4">
             <p className="text-xs text-slate-500 mb-1">총 로스량</p>
             <p className="text-2xl font-bold text-slate-800">{totalLoss.toFixed(1)}<span className="text-sm text-slate-500 ml-1">kg</span></p>

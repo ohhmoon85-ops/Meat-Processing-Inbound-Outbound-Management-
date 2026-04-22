@@ -71,10 +71,10 @@ export default function InspectionPage() {
   return (
     <AppLayout>
       <Header title="검수 현황" subtitle="주문량 vs 실제 입고량 자동 대조" />
-      <div className="p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-5">
 
         {/* 검수 요약 카드 */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="card p-4 border-l-4 border-green-400">
             <div className="flex items-center gap-3">
               <CheckCircle2 size={24} className="text-green-500" />

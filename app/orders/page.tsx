@@ -119,7 +119,7 @@ export default function OrdersPage() {
         }
       />
 
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <div className="card overflow-hidden">
           <table className="data-table">
             <thead>

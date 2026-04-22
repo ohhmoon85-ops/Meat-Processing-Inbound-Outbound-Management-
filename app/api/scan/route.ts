@@ -3,11 +3,6 @@ import { getSupabase } from '@/lib/supabase/server';
 import { store } from '@/lib/store';
 
 export async function POST(req: NextRequest) {
-  const apiKey = req.headers.get('x-gateway-key') ?? req.headers.get('x-api-key');
-  if (process.env.GATEWAY_API_KEY && apiKey !== process.env.GATEWAY_API_KEY) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
   const body = await req.json();
   const { filename, records = [] } = body;
   const sb = getSupabase();

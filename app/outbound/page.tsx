@@ -121,11 +121,11 @@ export default function OutboundPage() {
         }
       />
 
-      <div className="p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-5">
         {alert && <AlertBanner type={alert.type} message={alert.msg} onClose={() => setAlert(null)} />}
 
         {/* 요약 */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="card p-4 flex items-center gap-3">
             <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><Truck size={20} className="text-emerald-600" /></div>
             <div><p className="text-xs text-slate-500">확정 출하량</p><p className="text-xl font-bold text-slate-800">{totalConfirmed.toFixed(1)}kg</p></div>
