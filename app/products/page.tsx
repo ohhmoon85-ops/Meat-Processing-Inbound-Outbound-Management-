@@ -34,12 +34,7 @@ export default function ProductsPage() {
       fetch('/api/products'), fetch('/api/products?barcodes=true')
     ]);
     if (prodRes.ok) setProducts(await prodRes.json());
-    setBarcodes([
-      { id: 1, supplier_name: '고령축산물공판장', barcode: '002189156431', product_id: 2, product_name: '한우 등심', meat_type_code: 'BEEF_COLD', cut_name: '등심' },
-      { id: 2, supplier_name: '고령축산물공판장', barcode: '002189156432', product_id: 1, product_name: '한우 안심', meat_type_code: 'BEEF_COLD', cut_name: '안심' },
-      { id: 3, supplier_name: '하나육가공', barcode: 'L12603113019030', product_id: 9, product_name: '돼지 삼겹살', meat_type_code: 'PORK_COLD', cut_name: '삼겹살' },
-      { id: 4, supplier_name: '하나육가공', barcode: 'L12603113019055', product_id: 10, product_name: '돼지 목살', meat_type_code: 'PORK_COLD', cut_name: '목살' },
-    ]);
+    if (barcodeRes.ok) setBarcodes(await barcodeRes.json());
     setLoading(false);
   };
 
@@ -285,7 +280,18 @@ export default function ProductsPage() {
         footer={
           <>
             <button onClick={() => setShowAddBarcode(false)} className="btn-secondary">취소</button>
-            <button className="btn-primary">등록</button>
+            <button onClick={async () => {
+              if (!barcodeForm.supplier_name || !barcodeForm.barcode || !barcodeForm.product_id) return;
+              await fetch('/api/products?barcodes=true', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...barcodeForm, product_id: parseInt(barcodeForm.product_id) }),
+              });
+              setShowAddBarcode(false);
+              setBarcodeForm({ supplier_name: '', barcode: '', product_id: '' });
+              setAlert({ type: 'success', msg: '바코드 매핑이 등록되었습니다.' });
+              fetchAll();
+            }} className="btn-primary">등록</button>
           </>
         }
       >

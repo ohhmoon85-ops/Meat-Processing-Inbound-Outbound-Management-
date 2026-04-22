@@ -9,23 +9,32 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const isSupabaseConfigured =
+    !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      // Supabase Auth 연동 전: 데모 로그인 처리
-      if (email === 'admin@demo.com' && password === 'demo1234') {
+      if (isSupabaseConfigured) {
+        const { createClient } = await import('@/lib/supabase/client');
+        const supabase = createClient();
+        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        if (authError) {
+          setError('이메일 또는 비밀번호가 올바르지 않습니다.');
+          return;
+        }
         window.location.href = '/dashboard';
-        return;
+      } else {
+        // 데모 모드 — Supabase 미연결 시
+        if (email === 'admin@demo.com' && password === 'demo1234') {
+          window.location.href = '/dashboard';
+        } else {
+          setError('데모 계정: admin@demo.com / demo1234');
+        }
       }
-      // Supabase 연동 시 아래 코드 사용:
-      // const { createClient } = await import('@/lib/supabase/client');
-      // const supabase = createClient();
-      // const { error } = await supabase.auth.signInWithPassword({ email, password });
-      // if (error) throw error;
-      // window.location.href = '/dashboard';
-      setError('이메일 또는 비밀번호가 올바르지 않습니다.');
     } catch {
       setError('로그인 중 오류가 발생했습니다.');
     } finally {
@@ -61,7 +70,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 className="input"
-                placeholder="admin@demo.com"
+                placeholder="이메일 입력"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
@@ -104,23 +113,22 @@ export default function LoginPage() {
                   로그인 중...
                 </span>
               ) : (
-                <span className="flex items-center gap-2">
-                  <LogIn size={16} />로그인
-                </span>
+                <span className="flex items-center gap-2"><LogIn size={16} />로그인</span>
               )}
             </button>
           </form>
 
-          {/* 데모 안내 */}
-          <div className="mt-6 p-3 bg-blue-50 rounded-lg">
-            <p className="text-xs text-blue-700 font-medium mb-1">데모 계정</p>
-            <p className="text-xs text-blue-600">이메일: admin@demo.com</p>
-            <p className="text-xs text-blue-600">비밀번호: demo1234</p>
-          </div>
+          {!isSupabaseConfigured && (
+            <div className="mt-6 p-3 bg-blue-50 rounded-lg">
+              <p className="text-xs text-blue-700 font-medium mb-1">데모 계정 (Supabase 미연결)</p>
+              <p className="text-xs text-blue-600">이메일: admin@demo.com</p>
+              <p className="text-xs text-blue-600">비밀번호: demo1234</p>
+            </div>
+          )}
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">
-          Supabase 연동 전 데모 모드로 동작합니다
+          {isSupabaseConfigured ? 'Supabase 인증 연결됨' : '데모 모드 — .env.local 설정 후 Supabase 연결'}
         </p>
       </div>
     </div>

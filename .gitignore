@@ -50,3 +50,6 @@ gateway/gateway_config.json
 # Credentials
 *PW.txt
 *password*.txt
+
+*.docx
+*.pdf
