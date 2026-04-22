@@ -19,12 +19,20 @@ const TYPE_LABELS: Record<string, string> = {
 export default function AlertsPage() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'ALL' | AlertStatus>('ALL');
 
   const fetchAlerts = async () => {
-    const res = await fetch('/api/alerts');
-    if (res.ok) setAlerts(await res.json());
-    setLoading(false);
+    setFetchError(null);
+    try {
+      const res = await fetch('/api/alerts');
+      if (res.ok) setAlerts(await res.json());
+      else setFetchError('알림 데이터를 불러오지 못했습니다.');
+    } catch {
+      setFetchError('네트워크 오류가 발생했습니다.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { fetchAlerts(); }, []);
@@ -72,6 +80,9 @@ export default function AlertsPage() {
       />
 
       <div className="p-4 sm:p-6 space-y-5">
+        {fetchError && (
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">{fetchError}</div>
+        )}
         {/* 요약 */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="card p-4">

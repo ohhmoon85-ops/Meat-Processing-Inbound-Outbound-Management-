@@ -67,7 +67,7 @@ export async function GET() {
     kpi: store.getDashboardKPI(),
     weekly: store.getWeeklyTrend(),
     inventory: store.getInventory(),
-    recentScans: store.getInboundScans().slice(-10).reverse(),
+    recentScans: store.getInboundScans().reverse().slice(0, 10),
     recentOutbound: store.getOutboundRecords().slice(0, 5),
     alerts: store.getAlerts('미처리').slice(0, 5),
   });

@@ -47,7 +47,11 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const { id } = await req.json();
+  const body = await req.json();
+  const id = Number(body.id);
+  if (!id || isNaN(id)) {
+    return NextResponse.json({ error: '유효한 id가 필요합니다' }, { status: 400 });
+  }
   const sb = getSupabase();
 
   if (sb) {

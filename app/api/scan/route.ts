@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabase } from '@/lib/supabase/server';
 import { store } from '@/lib/store';
+import { GatewayScanInput, BarcodeRow } from '@/lib/api-helpers';
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -8,12 +9,13 @@ export async function POST(req: NextRequest) {
   const sb = getSupabase();
 
   if (sb) {
+    const typedRecords = records as GatewayScanInput[];
     // 바코드 일괄 조회
-    const uniqueBarcodes = Array.from(new Set(records.map((r: any) => r.barcode).filter(Boolean))) as string[];
+    const uniqueBarcodes = Array.from(new Set(typedRecords.map(r => r.barcode).filter((b): b is string => !!b)));
     const { data: barcodeRows } = uniqueBarcodes.length
       ? await sb.from('supplier_barcodes').select('barcode, product_id, product_name, meat_type_code, cut_name').in('barcode', uniqueBarcodes)
       : { data: [] };
-    const barcodeMap = Object.fromEntries((barcodeRows ?? []).map((b: any) => [b.barcode, b]));
+    const barcodeMap = Object.fromEntries((barcodeRows ?? []).map((b: BarcodeRow) => [b.barcode, b]));
 
     // 파일 등록
     const { data: file, error: fe } = await sb
@@ -26,8 +28,8 @@ export async function POST(req: NextRequest) {
     const scanRows = [];
     const alertRows = [];
 
-    for (const rec of records) {
-      const mapped = barcodeMap[rec.barcode];
+    for (const rec of typedRecords) {
+      const mapped = rec.barcode ? barcodeMap[rec.barcode] : undefined;
       const productId = mapped?.product_id ?? null;
 
       if (!productId) {
@@ -48,7 +50,7 @@ export async function POST(req: NextRequest) {
         product_name: mapped?.product_name ?? '',
         meat_type_code: mapped?.meat_type_code ?? null,
         cut_name: mapped?.cut_name ?? '',
-        quantity: parseFloat(rec.weight ?? rec.quantity) || 0,
+        quantity: parseFloat(String(rec.weight ?? rec.quantity ?? 0)) || 0,
         barcode: rec.barcode ?? '',
         supplier: rec.supplier ?? '',
         order_item_id: null,
@@ -73,7 +75,7 @@ export async function POST(req: NextRequest) {
   const addedScans = [];
   const alerts = [];
 
-  for (const rec of records) {
+  for (const rec of records as GatewayScanInput[]) {
     const barcodeMapped = rec.barcode ? store.lookupBarcode(rec.barcode) : null;
     const productId = barcodeMapped?.product_id ?? null;
     const product = productId ? store.getProduct(productId) : null;
@@ -95,7 +97,7 @@ export async function POST(req: NextRequest) {
       product_name: product?.name ?? '',
       meat_type_code: product?.meat_type_code ?? '',
       cut_name: product?.cut_name ?? '',
-      quantity: parseFloat(rec.weight ?? rec.quantity) || 0,
+      quantity: parseFloat(String(rec.weight ?? rec.quantity ?? 0)) || 0,
       barcode: rec.barcode ?? '',
       supplier: rec.supplier ?? '',
       order_item_id: null,

@@ -66,14 +66,24 @@ export default function InboundPage() {
 
   const handleSaveEdit = async (scan: InboundScan) => {
     const newQty = parseFloat(editVal);
-    if (isNaN(newQty)) return;
-    await fetch('/api/inbound', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: scan.id, quantity: newQty }),
-    }).catch(() => {});
-    setScans(prev => prev.map(s => s.id === scan.id ? { ...s, quantity: newQty, is_edited: true } : s));
-    setEditingId(null);
+    if (isNaN(newQty) || newQty < 0) return;
+    try {
+      const res = await fetch('/api/inbound', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: scan.id, quantity: newQty }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setAlert({ type: 'error', msg: d.error ?? '수정 실패' });
+        return;
+      }
+      setScans(prev => prev.map(s => s.id === scan.id ? { ...s, quantity: newQty, is_edited: true } : s));
+    } catch {
+      setAlert({ type: 'error', msg: '네트워크 오류가 발생했습니다.' });
+    } finally {
+      setEditingId(null);
+    }
   };
 
   return (
