@@ -1,7 +1,7 @@
 import {
   Product, InventoryItem, Order, OrderItem, InboundScan,
   InboundFile, LossRecord, OutboundRecord, Alert, StockAdjustment,
-  SupplierBarcode, StorageType, OrderStatus, MatchStatus,
+  SupplierBarcode, StorageType, OrderStatus, MatchStatus, AlertStatus,
 } from '@/types';
 
 // ─── 초기 데모 데이터 ─────────────────────────────────────────
